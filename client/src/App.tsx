@@ -12,6 +12,7 @@ function App() {
         <Route index element={<QuoteListPage />} />
         <Route path="quotes/new" element={<QuoteFormPage />} />
         <Route path="quotes/:id" element={<QuoteDetailPage />} />
+        <Route path="quotes/:id/edit" element={<QuoteFormPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

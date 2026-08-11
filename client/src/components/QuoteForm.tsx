@@ -30,6 +30,7 @@ type QuoteFormProps = {
   outstandingFields: string[]
   pricing: Pricing | null
   submitLabel: string
+  cancelHref: string
   isSubmitting: boolean
   formError: string | null
   onChange: (values: QuoteFormValues) => void
@@ -133,6 +134,7 @@ export function QuoteForm({
   outstandingFields,
   pricing,
   submitLabel,
+  cancelHref,
   isSubmitting,
   formError,
   onChange,
@@ -511,7 +513,7 @@ export function QuoteForm({
             {isSubmitting ? 'Saving…' : submitLabel}
           </Button>
           <Button asChild type="button" variant="outline">
-            <Link to="/">Cancel</Link>
+            <Link to={cancelHref}>Cancel</Link>
           </Button>
         </div>
 

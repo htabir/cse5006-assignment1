@@ -96,6 +96,9 @@ export function QuoteDetailPage() {
           <Button asChild variant="outline">
             <Link to="/">Back to quotes</Link>
           </Button>
+          <Button asChild>
+            <Link to={`/quotes/${String(quote.id)}/edit`}>Edit quote</Link>
+          </Button>
           <DeleteQuoteDialog
             customerName={quote.customerName}
             onConfirm={() => {

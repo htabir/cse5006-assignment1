@@ -104,7 +104,10 @@ export function QuoteListPage() {
                 <TableCell className="text-right">
                   <div className="flex justify-end gap-2">
                     <Button asChild variant="outline" size="sm">
-                      <Link to={`/quotes/${quote.id}`}>View</Link>
+                      <Link to={`/quotes/${String(quote.id)}`}>View</Link>
+                    </Button>
+                    <Button asChild variant="outline" size="sm">
+                      <Link to={`/quotes/${String(quote.id)}/edit`}>Edit</Link>
                     </Button>
                     <DeleteQuoteDialog
                       customerName={quote.customerName}
