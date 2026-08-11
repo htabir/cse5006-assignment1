@@ -1,4 +1,4 @@
-import type { QuoteInput, QuoteSummary, QuoteWithBreakdown } from './types'
+import type { QuoteRequestBody, QuoteSummary, QuoteWithBreakdown } from './types'
 
 // Field errors are carried through so the form can show each one under its field.
 
@@ -69,14 +69,14 @@ export function getQuote(id: number, signal?: AbortSignal): Promise<QuoteWithBre
   return request<QuoteWithBreakdown>(`${API_BASE}/${id}`, { signal: signal ?? null })
 }
 
-export function createQuote(input: QuoteInput): Promise<QuoteWithBreakdown> {
+export function createQuote(input: QuoteRequestBody): Promise<QuoteWithBreakdown> {
   return request<QuoteWithBreakdown>(API_BASE, {
     method: 'POST',
     body: JSON.stringify(input),
   })
 }
 
-export function updateQuote(id: number, input: QuoteInput): Promise<QuoteWithBreakdown> {
+export function updateQuote(id: number, input: QuoteRequestBody): Promise<QuoteWithBreakdown> {
   return request<QuoteWithBreakdown>(`${API_BASE}/${id}`, {
     method: 'PUT',
     body: JSON.stringify(input),

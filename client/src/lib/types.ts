@@ -16,6 +16,11 @@ export const MAX_AGE = 100
 export const MIN_DISCOUNT = 0
 export const MAX_DISCOUNT = 10
 
+// The server owns these shapes and lib/types.ts mirrors them.
+export const FAMILY_UPGRADE_FEE = 30
+export const LHC_PERCENT_PER_YEAR = 2
+export const LHC_THRESHOLD_AGE = 30
+
 export type QuoteInput = {
   customerName: string
   coverType: CoverType
@@ -33,6 +38,20 @@ export type QuoteInput = {
 export type Quote = QuoteInput & {
   id: number
   createdAt: string
+}
+
+export type QuoteRequestBody = {
+  customerName: string
+  coverType: CoverType | ''
+  applicant1Age: string
+  applicant1CoverHistory: CoverHistory | ''
+  applicant2Age: string
+  applicant2CoverHistory: CoverHistory | ''
+  hospitalCover: HospitalCover | ''
+  extrasCover: ExtrasCover | ''
+  paymentFrequency: PaymentFrequency
+  annualDiscount: string
+  notes: string | null
 }
 
 export type QuoteSummary = {
