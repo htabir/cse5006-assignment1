@@ -219,9 +219,9 @@ export function ExplanationSheet({
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
-          {explanation.map((sentence) => (
-            <p key={sentence} className="text-sm leading-relaxed">
-              {sentence}
+          {explanation.map((part) => (
+            <p key={part.id} className="text-sm leading-relaxed">
+              {part.text}
             </p>
           ))}
         </CardContent>

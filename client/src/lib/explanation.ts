@@ -1,20 +1,30 @@
 import { formatCurrency, formatPercent } from './format'
 import type { Quote, QuoteBreakdown } from './types'
 
+export type ExplanationPart = {
+  id: 'cover' | 'hospital' | 'extras' | 'family' | 'total' | 'payment'
+  text: string
+}
+
 // Built from the figures actually used, so the wording follows the rules.
-export function buildExplanation(quote: Quote, breakdown: QuoteBreakdown): string[] {
-  const sentences: string[] = []
+export function buildExplanation(quote: Quote, breakdown: QuoteBreakdown): ExplanationPart[] {
+  const sentences: ExplanationPart[] = []
 
   const adults = breakdown.adultCount === 1 ? '1 adult' : `${breakdown.adultCount} adults`
-  sentences.push(
-    quote.coverType === 'Family'
-      ? `This is a Family policy covering ${adults} and any dependent children.`
-      : `This is a ${quote.coverType} policy covering ${adults}.`,
-  )
+  sentences.push({
+    id: 'cover',
+    text:
+      quote.coverType === 'Family'
+        ? `This is a Family policy covering ${adults} and any dependent children.`
+        : `This is a ${quote.coverType} policy covering ${adults}.`,
+  })
 
   // Per applicant, so a loading shows where it applies.
   if (quote.hospitalCover === 'None') {
-    sentences.push('No hospital cover was selected, so there is no hospital premium to pay.')
+    sentences.push({
+      id: 'hospital',
+      text: 'No hospital cover was selected, so there is no hospital premium to pay.',
+    })
   } else {
     const perApplicant = breakdown.applicants.map((applicant) => {
       const base = formatCurrency(applicant.basePrice)
@@ -28,49 +38,64 @@ export function buildExplanation(quote: Quote, breakdown: QuoteBreakdown): strin
       )
     })
 
-    sentences.push(
-      `${quote.hospitalCover} hospital cover is priced per adult: ${perApplicant.join('; ')}. ` +
+    sentences.push({
+      id: 'hospital',
+      text:
+        `${quote.hospitalCover} hospital cover is priced per adult: ${perApplicant.join('; ')}. ` +
         `Hospital cover totals ${formatCurrency(breakdown.hospitalTotal)} a month.`,
-    )
+    })
   }
 
   // Extras are priced separately and never loaded.
   if (quote.extrasCover === 'None') {
-    sentences.push('No extras cover was selected, so there is no extras premium to pay.')
+    sentences.push({
+      id: 'extras',
+      text: 'No extras cover was selected, so there is no extras premium to pay.',
+    })
   } else {
-    sentences.push(
-      `${quote.extrasCover} extras cover is ${formatCurrency(breakdown.extrasPerAdult)} per adult, ` +
+    sentences.push({
+      id: 'extras',
+      text:
+        `${quote.extrasCover} extras cover is ${formatCurrency(breakdown.extrasPerAdult)} per adult, ` +
         `which for ${adults} comes to ${formatCurrency(breakdown.extrasTotal)} a month. ` +
         'Extras are priced separately from hospital cover and never carry a loading.',
-    )
+    })
   }
 
   if (breakdown.familyFee > 0) {
-    sentences.push(
-      `Family cover adds a flat ${formatCurrency(breakdown.familyFee)} a month for dependent ` +
+    sentences.push({
+      id: 'family',
+      text:
+        `Family cover adds a flat ${formatCurrency(breakdown.familyFee)} a month for dependent ` +
         'children, however many there are — their ages are not part of the calculation.',
-    )
+    })
   }
 
-  sentences.push(
-    `Together that is ${formatCurrency(breakdown.monthlyPremium)} a month, or ` +
+  sentences.push({
+    id: 'total',
+    text:
+      `Together that is ${formatCurrency(breakdown.monthlyPremium)} a month, or ` +
       `${formatCurrency(breakdown.yearlyBeforeDiscount)} over twelve months.`,
-  )
+  })
 
   // The one difference between monthly and yearly.
   if (quote.paymentFrequency === 'Yearly') {
-    sentences.push(
-      breakdown.discountPercent === 0
-        ? 'This quote is paid yearly, but no annual discount was entered, so the yearly total is unchanged.'
-        : `Paying yearly earns a ${formatPercent(breakdown.discountPercent)} discount, taking ` +
+    sentences.push({
+      id: 'payment',
+      text:
+        breakdown.discountPercent === 0
+          ? 'This quote is paid yearly, but no annual discount was entered, so the yearly total is unchanged.'
+          : `Paying yearly earns a ${formatPercent(breakdown.discountPercent)} discount, taking ` +
             `${formatCurrency(breakdown.discountAmount)} off the yearly total and leaving ` +
             `${formatCurrency(breakdown.yearlyAfterDiscount ?? 0)}.`,
-    )
+    })
   } else {
-    sentences.push(
-      'This quote is paid monthly. The annual-payment discount applies only to customers who pay ' +
+    sentences.push({
+      id: 'payment',
+      text:
+        'This quote is paid monthly. The annual-payment discount applies only to customers who pay ' +
         'a year up front, so it has not been applied here.',
-    )
+    })
   }
 
   return sentences
