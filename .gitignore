@@ -1,0 +1,23 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+build/
+
+# Database (created on first run by db.ts)
+*.db
+*.db-journal
+
+# Environment
+.env
+.env.local
+
+# Editor / OS
+.DS_Store
+.vscode/
+.idea/
+
+# Working documents — not part of the submission
+COMMIT_PLAN.md
+CLAUDE.md
