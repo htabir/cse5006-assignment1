@@ -1,9 +1,16 @@
+// The union types derive from these lists so the runtime and compile-time values cannot drift.
 
-export type CoverType = 'Single' | 'Couple' | 'Family'
-export type CoverHistory = 'Yes' | 'No' | 'Not sure'
-export type HospitalCover = 'None' | 'Basic' | 'Bronze' | 'Silver' | 'Gold'
-export type ExtrasCover = 'None' | 'Basic' | 'Standard' | 'Premium'
-export type PaymentFrequency = 'Monthly' | 'Yearly'
+export const COVER_TYPES = ['Single', 'Couple', 'Family'] as const
+export const COVER_HISTORIES = ['Yes', 'No', 'Not sure'] as const
+export const HOSPITAL_COVERS = ['None', 'Basic', 'Bronze', 'Silver', 'Gold'] as const
+export const EXTRAS_COVERS = ['None', 'Basic', 'Standard', 'Premium'] as const
+export const PAYMENT_FREQUENCIES = ['Monthly', 'Yearly'] as const
+
+export type CoverType = (typeof COVER_TYPES)[number]
+export type CoverHistory = (typeof COVER_HISTORIES)[number]
+export type HospitalCover = (typeof HOSPITAL_COVERS)[number]
+export type ExtrasCover = (typeof EXTRAS_COVERS)[number]
+export type PaymentFrequency = (typeof PAYMENT_FREQUENCIES)[number]
 
 // Age range the brief allows.
 export const MIN_AGE = 18
