@@ -5,6 +5,7 @@ import express, {
 } from 'express'
 import cors from 'cors'
 import { initialiseDatabase } from './db.js'
+import { quotesRouter } from './routes/quotes.js'
 
 const PORT = Number(process.env['PORT'] ?? 3001)
 
@@ -19,6 +20,8 @@ app.use(express.json())
 app.get('/api/health', (_request: Request, response: Response) => {
   response.json({ ok: true })
 })
+
+app.use('/api/quotes', quotesRouter)
 
 // Answer in JSON so the client never parses an HTML error page.
 app.use((_request: Request, response: Response) => {
