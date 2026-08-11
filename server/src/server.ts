@@ -30,8 +30,6 @@ app.use((_request: Request, response: Response) => {
 
 // Last line of defence: never let a bad request surface as a crash.
 const handleErrors: ErrorRequestHandler = (error, _request, response, _next) => {
-  console.error('Unhandled error:', error)
-
   // A parse failure is the caller's mistake, not a server fault.
   const isMalformedJson =
     error instanceof SyntaxError && 'body' in error && typeof error.body !== 'undefined'
@@ -41,6 +39,7 @@ const handleErrors: ErrorRequestHandler = (error, _request, response, _next) => 
     return
   }
 
+  console.error('Unexpected server error:', error)
   response.status(500).json({ error: 'Something went wrong on the server.' })
 }
 

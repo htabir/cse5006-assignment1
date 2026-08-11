@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { DeleteQuoteDialog } from '@/components/DeleteQuoteDialog'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import {
@@ -45,11 +46,6 @@ export function QuoteListPage() {
   }, [])
 
   async function handleDelete(quote: QuoteSummary): Promise<void> {
-    const confirmed = window.confirm(`Delete the quote for ${quote.customerName}?`)
-    if (!confirmed) {
-      return
-    }
-
     try {
       await deleteQuote(quote.id)
       setQuotes((current) => current.filter((existing) => existing.id !== quote.id))
@@ -110,15 +106,12 @@ export function QuoteListPage() {
                     <Button asChild variant="outline" size="sm">
                       <Link to={`/quotes/${quote.id}`}>View</Link>
                     </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => {
+                    <DeleteQuoteDialog
+                      customerName={quote.customerName}
+                      onConfirm={() => {
                         void handleDelete(quote)
                       }}
-                    >
-                      Delete quote
-                    </Button>
+                    />
                   </div>
                 </TableCell>
               </TableRow>

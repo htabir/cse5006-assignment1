@@ -38,6 +38,11 @@ export const EMPTY_QUOTE_FORM: QuoteFormValues = {
   notes: '',
 }
 
+// A select's value is a plain string, so check it against the options.
+export function toOption<T extends string>(value: string, allowed: readonly T[]): T | '' {
+  return allowed.some((option) => option === value) ? (value as T) : ''
+}
+
 export function needsApplicant2(coverType: CoverType | ''): boolean {
   return coverType === 'Couple' || coverType === 'Family'
 }

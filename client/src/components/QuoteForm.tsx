@@ -7,8 +7,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
-import { needsApplicant2, type QuoteFormValues } from '@/lib/quoteForm'
-import { validateQuoteForm, type FieldErrors } from '@/lib/quoteValidation'
+import { needsApplicant2, toOption, type QuoteFormValues } from '@/lib/quoteForm'
+import type { FieldErrors } from '@/lib/quoteValidation'
 import { describeFields } from '@/lib/fieldLabels'
 import { formatCurrency } from '@/lib/format'
 import {
@@ -27,6 +27,7 @@ import {
 type QuoteFormProps = {
   values: QuoteFormValues
   errors: FieldErrors
+  outstandingFields: string[]
   pricing: Pricing | null
   submitLabel: string
   isSubmitting: boolean
@@ -99,10 +100,12 @@ function blurOnWheel(event: WheelEvent<HTMLInputElement>): void {
   event.currentTarget.blur()
 }
 
-function errorProps(id: string, error: string | undefined) {
-  return error === undefined
-    ? {}
-    : { 'aria-invalid': true, 'aria-describedby': `${id}-error` }
+// Gives assistive technology what the asterisk conveys.
+function controlProps(id: string, error: string | undefined, required: boolean) {
+  return {
+    'aria-required': required,
+    ...(error === undefined ? {} : { 'aria-invalid': true, 'aria-describedby': `${id}-error` }),
+  }
 }
 
 // What the chosen cover type means, in the user's terms.
@@ -127,6 +130,7 @@ function coverTypeHint(
 export function QuoteForm({
   values,
   errors,
+  outstandingFields,
   pricing,
   submitLabel,
   isSubmitting,
@@ -160,9 +164,9 @@ export function QuoteForm({
   const showApplicant2 = needsApplicant2(values.coverType)
   const isPaidYearly = values.paymentFrequency === 'Yearly'
 
-  const outstanding = Object.keys(validateQuoteForm(values))
-  const hasErrors = outstanding.length > 0
-  const missingNames = describeFields(outstanding)
+  // Based on every rule, not just the errors currently on screen.
+  const hasErrors = outstandingFields.length > 0
+  const missingNames = describeFields(outstandingFields)
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6" noValidate>
@@ -188,7 +192,7 @@ export function QuoteForm({
               onBlur={() => {
                 onBlurField('customerName')
               }}
-              {...errorProps('customerName', errors['customerName'])}
+              {...controlProps('customerName', errors['customerName'], true)}
               value={values.customerName}
               onChange={(event) => {
                 update('customerName', event.target.value)
@@ -216,11 +220,11 @@ export function QuoteForm({
               onBlur={() => {
                 onBlurField('coverType')
               }}
-              {...errorProps('coverType', errors['coverType'])}
+              {...controlProps('coverType', errors['coverType'], true)}
               className={selectClass}
               value={values.coverType}
               onChange={(event) => {
-                handleCoverTypeChange(event.target.value as QuoteFormValues['coverType'])
+                handleCoverTypeChange(toOption(event.target.value, COVER_TYPES))
               }}
             >
               <option value="">Select a cover type</option>
@@ -246,7 +250,7 @@ export function QuoteForm({
               onBlur={() => {
                 onBlurField('applicant1Age')
               }}
-              {...errorProps('applicant1Age', errors['applicant1Age'])}
+              {...controlProps('applicant1Age', errors['applicant1Age'], true)}
               type="number"
               inputMode="numeric"
               onWheel={blurOnWheel}
@@ -279,14 +283,11 @@ export function QuoteForm({
               onBlur={() => {
                 onBlurField('applicant1CoverHistory')
               }}
-              {...errorProps('applicant1CoverHistory', errors['applicant1CoverHistory'])}
+              {...controlProps('applicant1CoverHistory', errors['applicant1CoverHistory'], true)}
               className={selectClass}
               value={values.applicant1CoverHistory}
               onChange={(event) => {
-                update(
-                  'applicant1CoverHistory',
-                  event.target.value as QuoteFormValues['applicant1CoverHistory'],
-                )
+                update('applicant1CoverHistory', toOption(event.target.value, COVER_HISTORIES))
               }}
             >
               <option value="">Select an answer</option>
@@ -308,7 +309,7 @@ export function QuoteForm({
                   onBlur={() => {
                     onBlurField('applicant2Age')
                   }}
-                  {...errorProps('applicant2Age', errors['applicant2Age'])}
+                  {...controlProps('applicant2Age', errors['applicant2Age'], true)}
                   type="number"
                   inputMode="numeric"
                   onWheel={blurOnWheel}
@@ -334,14 +335,11 @@ export function QuoteForm({
                   onBlur={() => {
                     onBlurField('applicant2CoverHistory')
                   }}
-                  {...errorProps('applicant2CoverHistory', errors['applicant2CoverHistory'])}
+                  {...controlProps('applicant2CoverHistory', errors['applicant2CoverHistory'], true)}
                   className={selectClass}
                   value={values.applicant2CoverHistory}
                   onChange={(event) => {
-                    update(
-                      'applicant2CoverHistory',
-                      event.target.value as QuoteFormValues['applicant2CoverHistory'],
-                    )
+                    update('applicant2CoverHistory', toOption(event.target.value, COVER_HISTORIES))
                   }}
                 >
                   <option value="">Select an answer</option>
@@ -375,11 +373,11 @@ export function QuoteForm({
               onBlur={() => {
                 onBlurField('hospitalCover')
               }}
-              {...errorProps('hospitalCover', errors['hospitalCover'])}
+              {...controlProps('hospitalCover', errors['hospitalCover'], true)}
               className={selectClass}
               value={values.hospitalCover}
               onChange={(event) => {
-                update('hospitalCover', event.target.value as QuoteFormValues['hospitalCover'])
+                update('hospitalCover', toOption(event.target.value, HOSPITAL_COVERS))
               }}
             >
               <option value="">Select a hospital cover level</option>
@@ -404,11 +402,11 @@ export function QuoteForm({
               onBlur={() => {
                 onBlurField('extrasCover')
               }}
-              {...errorProps('extrasCover', errors['extrasCover'])}
+              {...controlProps('extrasCover', errors['extrasCover'], true)}
               className={selectClass}
               value={values.extrasCover}
               onChange={(event) => {
-                update('extrasCover', event.target.value as QuoteFormValues['extrasCover'])
+                update('extrasCover', toOption(event.target.value, EXTRAS_COVERS))
               }}
             >
               <option value="">Select an extras cover level</option>
@@ -440,11 +438,11 @@ export function QuoteForm({
               onBlur={() => {
                 onBlurField('paymentFrequency')
               }}
-              {...errorProps('paymentFrequency', errors['paymentFrequency'])}
+              {...controlProps('paymentFrequency', errors['paymentFrequency'], true)}
               className={selectClass}
               value={values.paymentFrequency}
               onChange={(event) => {
-                update('paymentFrequency', event.target.value as QuoteFormValues['paymentFrequency'])
+                update('paymentFrequency', toOption(event.target.value, PAYMENT_FREQUENCIES) || 'Monthly')
               }}
             >
               {PAYMENT_FREQUENCIES.map((option) => (
@@ -472,7 +470,7 @@ export function QuoteForm({
               onBlur={() => {
                 onBlurField('annualDiscount')
               }}
-              {...errorProps('annualDiscount', errors['annualDiscount'])}
+              {...controlProps('annualDiscount', errors['annualDiscount'], false)}
               type="number"
               inputMode="decimal"
               onWheel={blurOnWheel}

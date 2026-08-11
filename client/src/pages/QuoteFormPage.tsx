@@ -83,6 +83,7 @@ export function QuoteFormPage() {
         <QuoteForm
           values={values}
           errors={visibleErrors}
+          outstandingFields={Object.keys(errors)}
           pricing={pricing}
           submitLabel="Save quote"
           isSubmitting={isSubmitting}
