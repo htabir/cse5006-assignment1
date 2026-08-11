@@ -79,7 +79,3 @@ export function validateQuoteForm(values: QuoteFormValues): FieldErrors {
 
   return errors
 }
-
-export function isPriceable(values: QuoteFormValues): boolean {
-  return Object.keys(validatePricingFields(values)).length === 0
-}

@@ -31,7 +31,7 @@ export const LHC_PERCENT_PER_YEAR = 2
 export const LHC_THRESHOLD_AGE = 30
 
 // Required wording from the brief.
-export const LHC_STATEMENT =
+const LHC_STATEMENT =
   'Lifetime Health Cover loading applies only to hospital cover. It does not apply to extras cover.'
 
 export type ApplicantBreakdown = {
@@ -80,7 +80,7 @@ export function adultCount(coverType: CoverType): number {
 }
 
 // An unknown history is warned about rather than guessed at.
-export function lhcLoading(
+function lhcLoading(
   age: number,
   coverHistory: CoverHistory,
   hospitalCover: HospitalCover,

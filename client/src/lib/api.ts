@@ -53,7 +53,11 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
       headers: { 'Content-Type': 'application/json' },
       ...init,
     })
-  } catch {
+  } catch (caught: unknown) {
+    // An aborted request is not a failure.
+    if (init?.signal?.aborted === true) {
+      throw caught
+    }
     throw new ApiError('Could not reach the server. Is the API running?', 0)
   }
 

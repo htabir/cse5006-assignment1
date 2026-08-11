@@ -15,7 +15,7 @@ import {
 
 // Messages are worded for a person: the form shows these same strings.
 
-export type ValidationResult<Value> =
+type ValidationResult<Value> =
   | { valid: true; value: Value }
   | { valid: false; errors: Record<string, string> }
 

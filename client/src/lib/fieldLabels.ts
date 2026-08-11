@@ -1,5 +1,5 @@
 // How each field is named in a sentence, so the form and the estimate word it the same.
-export const FIELD_LABELS: Record<string, string> = {
+const FIELD_LABELS: Record<string, string> = {
   customerName: 'customer name',
   coverType: 'cover type',
   applicant1Age: 'Applicant 1 age',
