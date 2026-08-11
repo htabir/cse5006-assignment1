@@ -142,7 +142,14 @@ export function QuoteFormPage() {
 
   return (
     <section className="space-y-6">
-      <h1 className="text-2xl font-semibold">{isEditing ? 'Edit quote' : 'New quote'}</h1>
+      <div>
+        <h1 className="text-2xl font-semibold tracking-tight">
+          {isEditing ? 'Edit quote' : 'New quote'}
+        </h1>
+        <p className="text-muted-foreground text-sm">
+          The estimate updates as you go. Nothing is saved until you choose to save it.
+        </p>
+      </div>
 
       {/* The estimate comes first on a narrow screen so it stays in view. */}
       <div className="grid gap-6 lg:grid-cols-[1fr_20rem] lg:items-start">

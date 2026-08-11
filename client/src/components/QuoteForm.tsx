@@ -1,4 +1,11 @@
 import type { FormEvent, ReactNode, WheelEvent } from 'react'
+import {
+  CreditCardIcon,
+  NotebookPenIcon,
+  ShieldIcon,
+  UserIcon,
+  UsersIcon,
+} from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { FieldInfo } from '@/components/FieldInfo'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -184,7 +191,10 @@ export function QuoteForm({
 
       <Card>
         <CardHeader>
-          <CardTitle>Customer</CardTitle>
+          <CardTitle className="flex items-center gap-2 text-base">
+            <UserIcon className="text-muted-foreground size-4" aria-hidden="true" />
+            Customer
+          </CardTitle>
         </CardHeader>
         <CardContent className="grid items-start gap-x-6 gap-y-2 sm:grid-cols-2">
           <Field required error={errors['customerName']} id="customerName" label="Customer name">
@@ -242,7 +252,10 @@ export function QuoteForm({
 
       <Card>
         <CardHeader>
-          <CardTitle>Applicants</CardTitle>
+          <CardTitle className="flex items-center gap-2 text-base">
+            <UsersIcon className="text-muted-foreground size-4" aria-hidden="true" />
+            Applicants
+          </CardTitle>
         </CardHeader>
         <CardContent className="grid items-start gap-x-6 gap-y-2 sm:grid-cols-2">
           <Field required error={errors['applicant1Age']} id="applicant1Age" label="Applicant 1 age">
@@ -359,7 +372,10 @@ export function QuoteForm({
 
       <Card>
         <CardHeader>
-          <CardTitle>Cover</CardTitle>
+          <CardTitle className="flex items-center gap-2 text-base">
+            <ShieldIcon className="text-muted-foreground size-4" aria-hidden="true" />
+            Cover
+          </CardTitle>
         </CardHeader>
         <CardContent className="grid items-start gap-x-6 gap-y-2 sm:grid-cols-2">
           <Field
@@ -424,7 +440,10 @@ export function QuoteForm({
 
       <Card>
         <CardHeader>
-          <CardTitle>Payment</CardTitle>
+          <CardTitle className="flex items-center gap-2 text-base">
+            <CreditCardIcon className="text-muted-foreground size-4" aria-hidden="true" />
+            Payment
+          </CardTitle>
         </CardHeader>
         <CardContent className="grid items-start gap-x-6 gap-y-2 sm:grid-cols-2">
           <Field
@@ -490,7 +509,10 @@ export function QuoteForm({
 
       <Card>
         <CardHeader>
-          <CardTitle>Notes</CardTitle>
+          <CardTitle className="flex items-center gap-2 text-base">
+            <NotebookPenIcon className="text-muted-foreground size-4" aria-hidden="true" />
+            Notes
+          </CardTitle>
         </CardHeader>
         <CardContent>
           <Field id="notes" label="Notes">

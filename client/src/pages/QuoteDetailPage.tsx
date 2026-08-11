@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import { ArrowLeftIcon, PencilIcon } from 'lucide-react'
 import { DeleteQuoteDialog } from '@/components/DeleteQuoteDialog'
+import { IconAction } from '@/components/IconAction'
 import { ExplanationSheet } from '@/components/ExplanationSheet'
 import { Alert, AlertDescription } from '@/components/ui/alert'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { ApiError, deleteQuote, getQuote } from '@/lib/api'
@@ -83,22 +86,37 @@ export function QuoteDetailPage() {
 
   return (
     <section className="space-y-6">
+      <div>
+        <IconAction label="Back to quotes">
+          <Button asChild variant="ghost" size="sm" className="text-muted-foreground -ml-2">
+            <Link to="/">
+              <ArrowLeftIcon className="size-4" aria-hidden="true" />
+              All quotes
+            </Link>
+          </Button>
+        </IconAction>
+      </div>
+
       <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold">{quote.customerName}</h1>
-          <p className="text-muted-foreground text-sm">
-            {quote.coverType} cover · paying {quote.paymentFrequency.toLowerCase()} · created{' '}
-            {formatDate(quote.createdAt)}
-          </p>
+        <div className="space-y-2">
+          <h1 className="text-2xl font-semibold tracking-tight">{quote.customerName}</h1>
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge variant="secondary">{quote.coverType}</Badge>
+            <Badge variant="outline">Paying {quote.paymentFrequency.toLowerCase()}</Badge>
+            <span className="text-muted-foreground text-xs">
+              Created {formatDate(quote.createdAt)}
+            </span>
+          </div>
         </div>
 
-        <div className="flex gap-2">
-          <Button asChild variant="outline">
-            <Link to="/">Back to quotes</Link>
-          </Button>
-          <Button asChild>
-            <Link to={`/quotes/${String(quote.id)}/edit`}>Edit quote</Link>
-          </Button>
+        <div className="flex items-center gap-1">
+          <IconAction label="Edit quote">
+            <Button asChild variant="outline" size="icon" aria-label="Edit quote">
+              <Link to={`/quotes/${String(quote.id)}/edit`}>
+                <PencilIcon className="size-4" aria-hidden="true" />
+              </Link>
+            </Button>
+          </IconAction>
           <DeleteQuoteDialog
             customerName={quote.customerName}
             onConfirm={() => {
@@ -121,10 +139,6 @@ export function QuoteDetailPage() {
         </Card>
       )}
 
-      <p className="text-muted-foreground text-xs">
-        This is a learning simulator. It is not financial advice and does not reflect any real
-        insurer's pricing.
-      </p>
     </section>
   )
 }

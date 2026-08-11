@@ -1,3 +1,5 @@
+import { Trash2Icon } from 'lucide-react'
+import { IconAction } from '@/components/IconAction'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -21,11 +23,18 @@ export function DeleteQuoteDialog({
 }) {
   return (
     <AlertDialog>
-      <AlertDialogTrigger asChild>
-        <Button variant="outline" size="sm">
-          Delete quote
-        </Button>
-      </AlertDialogTrigger>
+      <IconAction label="Delete quote">
+        <AlertDialogTrigger asChild>
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label="Delete quote"
+            className="text-muted-foreground hover:text-destructive"
+          >
+            <Trash2Icon className="size-4" aria-hidden="true" />
+          </Button>
+        </AlertDialogTrigger>
+      </IconAction>
 
       <AlertDialogContent>
         <AlertDialogHeader>
@@ -37,7 +46,12 @@ export function DeleteQuoteDialog({
 
         <AlertDialogFooter>
           <AlertDialogCancel>Keep quote</AlertDialogCancel>
-          <AlertDialogAction onClick={onConfirm}>Delete quote</AlertDialogAction>
+          <AlertDialogAction
+            onClick={onConfirm}
+            className="bg-destructive text-white hover:bg-destructive/90"
+          >
+            Delete quote
+          </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

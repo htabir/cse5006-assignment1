@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { CalculatorIcon, TriangleAlertIcon } from 'lucide-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { previewQuote } from '@/lib/api'
@@ -115,16 +116,23 @@ export function EstimatePanel({ values }: { values: QuoteFormValues }) {
   return (
     <Card className="lg:sticky lg:top-6">
       <CardHeader>
-        <CardTitle>Estimate</CardTitle>
+        <CardTitle className="flex items-center gap-2">
+          <CalculatorIcon className="text-muted-foreground size-4" aria-hidden="true" />
+          Estimate
+        </CardTitle>
       </CardHeader>
 
       <CardContent className="space-y-3">
         <div className={isUpdating ? 'space-y-3 opacity-60 transition-opacity' : 'space-y-3'}>
-          <Line
-            label="Monthly premium"
-            value={breakdown === null ? PLACEHOLDER : formatCurrency(breakdown.monthlyPremium)}
-            emphasis
-          />
+          <div className="bg-muted/40 rounded-lg border p-4">
+            <p className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
+              Monthly premium
+            </p>
+            <p className="mt-1 text-3xl font-semibold tabular-nums">
+              {breakdown === null ? PLACEHOLDER : formatCurrency(breakdown.monthlyPremium)}
+            </p>
+          </div>
+
           <Line
             label="Yearly before discount"
             value={
@@ -183,8 +191,12 @@ export function EstimatePanel({ values }: { values: QuoteFormValues }) {
             </div>
 
             {breakdown.warnings.map((warning) => (
-              <Alert key={warning} className="border-amber-500/50 text-amber-900 dark:text-amber-200">
-                <AlertDescription>{warning}</AlertDescription>
+              <Alert
+                key={warning}
+                className="border-amber-500/50 bg-amber-50 text-amber-900 dark:bg-amber-950/30 dark:text-amber-200"
+              >
+                <TriangleAlertIcon className="size-4" aria-hidden="true" />
+                <AlertDescription className="text-inherit">{warning}</AlertDescription>
               </Alert>
             ))}
 

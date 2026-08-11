@@ -1,3 +1,10 @@
+import {
+  CalculatorIcon,
+  PercentIcon,
+  ReceiptTextIcon,
+  TriangleAlertIcon,
+  WalletIcon,
+} from 'lucide-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import {
@@ -12,7 +19,7 @@ import { buildExplanation } from '@/lib/explanation'
 import { formatCurrency, formatPercent } from '@/lib/format'
 import type { Quote, QuoteBreakdown } from '@/lib/types'
 
-// One headline figure.
+// The emphasised figure is the amount actually paid.
 function Total({
   label,
   value,
@@ -25,12 +32,16 @@ function Total({
   emphasis?: boolean
 }) {
   return (
-    <div>
-      <p className="text-muted-foreground text-sm">{label}</p>
-      <p className={`tabular-nums ${emphasis ? 'text-3xl font-semibold' : 'text-xl font-medium'}`}>
+    <div
+      className={`rounded-lg border p-4 ${emphasis ? 'border-primary/30 bg-primary/5' : 'bg-muted/30'}`}
+    >
+      <p className="text-muted-foreground text-xs font-medium tracking-wide uppercase">{label}</p>
+      <p
+        className={`mt-1 tabular-nums ${emphasis ? 'text-primary text-3xl font-semibold' : 'text-2xl font-medium'}`}
+      >
         {value}
       </p>
-      {note !== undefined && <p className="text-muted-foreground text-xs">{note}</p>}
+      {note !== undefined && <p className="text-muted-foreground mt-1 text-xs">{note}</p>}
     </div>
   )
 }
@@ -47,12 +58,14 @@ function LineItem({
   total?: boolean
 }) {
   return (
-    <div className={`flex items-baseline justify-between gap-4 py-2 ${total ? 'border-t' : ''}`}>
+    <div
+      className={`flex items-baseline justify-between gap-4 py-3 ${total ? 'mt-1 border-t pt-4' : 'border-b last:border-b-0'}`}
+    >
       <div>
-        <span className={total ? 'font-semibold' : ''}>{label}</span>
+        <span className={total ? 'font-semibold' : 'text-sm font-medium'}>{label}</span>
         {detail !== undefined && <p className="text-muted-foreground text-xs">{detail}</p>}
       </div>
-      <span className={`tabular-nums ${total ? 'font-semibold' : ''}`}>
+      <span className={`tabular-nums ${total ? 'text-lg font-semibold' : 'text-sm'}`}>
         {formatCurrency(amount)}
       </span>
     </div>
@@ -78,9 +91,10 @@ export function ExplanationSheet({
           {breakdown.warnings.map((warning) => (
             <Alert
               key={warning}
-              className="border-amber-500/50 text-amber-900 dark:text-amber-200"
+              className="border-amber-500/50 bg-amber-50 text-amber-900 dark:bg-amber-950/30 dark:text-amber-200"
             >
-              <AlertDescription>{warning}</AlertDescription>
+              <TriangleAlertIcon className="size-4" aria-hidden="true" />
+              <AlertDescription className="text-inherit">{warning}</AlertDescription>
             </Alert>
           ))}
         </div>
@@ -88,7 +102,10 @@ export function ExplanationSheet({
 
       <Card>
         <CardHeader>
-          <CardTitle>Estimated premium</CardTitle>
+          <CardTitle className="flex items-center gap-2">
+            <WalletIcon className="text-muted-foreground size-4" aria-hidden="true" />
+            Estimated premium
+          </CardTitle>
         </CardHeader>
         <CardContent className="grid gap-6 sm:grid-cols-3">
           <Total
@@ -122,7 +139,10 @@ export function ExplanationSheet({
 
       <Card>
         <CardHeader>
-          <CardTitle>What makes up the premium</CardTitle>
+          <CardTitle className="flex items-center gap-2">
+            <ReceiptTextIcon className="text-muted-foreground size-4" aria-hidden="true" />
+            What makes up the premium
+          </CardTitle>
         </CardHeader>
         <CardContent>
           <LineItem
@@ -148,7 +168,10 @@ export function ExplanationSheet({
 
       <Card>
         <CardHeader>
-          <CardTitle>Lifetime Health Cover loading</CardTitle>
+          <CardTitle className="flex items-center gap-2">
+            <PercentIcon className="text-muted-foreground size-4" aria-hidden="true" />
+            Lifetime Health Cover loading
+          </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <Table>
@@ -182,13 +205,18 @@ export function ExplanationSheet({
           </Table>
 
           {/* Required by the brief, word for word. */}
-          <p className="bg-muted rounded-md p-3 text-sm">{breakdown.statement}</p>
+          <p className="border-primary/40 bg-muted/50 text-muted-foreground border-l-2 py-2 pl-3 text-sm">
+            {breakdown.statement}
+          </p>
         </CardContent>
       </Card>
 
       <Card>
         <CardHeader>
-          <CardTitle>How this quote was calculated</CardTitle>
+          <CardTitle className="flex items-center gap-2">
+            <CalculatorIcon className="text-muted-foreground size-4" aria-hidden="true" />
+            How this quote was calculated
+          </CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
           {explanation.map((sentence) => (
