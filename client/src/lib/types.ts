@@ -16,10 +16,17 @@ export const MAX_AGE = 100
 export const MIN_DISCOUNT = 0
 export const MAX_DISCOUNT = 10
 
-// The server owns these shapes and lib/types.ts mirrors them.
-export const FAMILY_UPGRADE_FEE = 30
-export const LHC_PERCENT_PER_YEAR = 2
-export const LHC_THRESHOLD_AGE = 30
+export type Pricing = {
+  hospitalPrices: Record<HospitalCover, number>
+  extrasPrices: Record<ExtrasCover, number>
+  familyUpgradeFee: number
+  lhcPercentPerYear: number
+  lhcThresholdAge: number
+  minAge: number
+  maxAge: number
+  minDiscount: number
+  maxDiscount: number
+}
 
 export type QuoteInput = {
   customerName: string

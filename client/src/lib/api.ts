@@ -1,4 +1,10 @@
-import type { QuoteRequestBody, QuoteSummary, QuoteWithBreakdown } from './types'
+import type {
+  Pricing,
+  QuoteBreakdown,
+  QuoteRequestBody,
+  QuoteSummary,
+  QuoteWithBreakdown,
+} from './types'
 
 // Field errors are carried through so the form can show each one under its field.
 
@@ -61,12 +67,29 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return body as T
 }
 
+// Price tables and rule figures for the form.
+export function getPricing(signal?: AbortSignal): Promise<Pricing> {
+  return request<Pricing>(`${API_BASE}/pricing`, { signal: signal ?? null })
+}
+
 export function listQuotes(signal?: AbortSignal): Promise<QuoteSummary[]> {
   return request<QuoteSummary[]>(API_BASE, { signal: signal ?? null })
 }
 
 export function getQuote(id: number, signal?: AbortSignal): Promise<QuoteWithBreakdown> {
   return request<QuoteWithBreakdown>(`${API_BASE}/${id}`, { signal: signal ?? null })
+}
+
+// Prices a quote without saving it.
+export function previewQuote(
+  input: QuoteRequestBody,
+  signal?: AbortSignal,
+): Promise<{ breakdown: QuoteBreakdown }> {
+  return request<{ breakdown: QuoteBreakdown }>(`${API_BASE}/preview`, {
+    method: 'POST',
+    body: JSON.stringify(input),
+    signal: signal ?? null,
+  })
 }
 
 export function createQuote(input: QuoteRequestBody): Promise<QuoteWithBreakdown> {

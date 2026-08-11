@@ -1,8 +1,22 @@
 import { Router, type Request, type Response } from 'express'
 import { db } from '../db.js'
-import { calculateQuote } from '../lib/pricing.js'
-import { validateQuoteInput } from '../lib/validate.js'
-import type { QuoteInput, QuoteRow } from '../types.js'
+import {
+  calculateQuote,
+  EXTRAS_PRICES,
+  FAMILY_UPGRADE_FEE,
+  HOSPITAL_PRICES,
+  LHC_PERCENT_PER_YEAR,
+  LHC_THRESHOLD_AGE,
+} from '../lib/pricing.js'
+import { validatePricingInput, validateQuoteInput } from '../lib/validate.js'
+import {
+  MAX_AGE,
+  MAX_DISCOUNT,
+  MIN_AGE,
+  MIN_DISCOUNT,
+  type QuoteInput,
+  type QuoteRow,
+} from '../types.js'
 
 // Only the inputs are stored; the premium is calculated on every read.
 
@@ -115,6 +129,32 @@ quotesRouter.get('/', (_request: Request, response: Response) => {
   })
 
   response.json(quotes)
+})
+
+// Served from the pricing module so the displayed figures are the ones used to price.
+quotesRouter.get('/pricing', (_request: Request, response: Response) => {
+  response.json({
+    hospitalPrices: HOSPITAL_PRICES,
+    extrasPrices: EXTRAS_PRICES,
+    familyUpgradeFee: FAMILY_UPGRADE_FEE,
+    lhcPercentPerYear: LHC_PERCENT_PER_YEAR,
+    lhcThresholdAge: LHC_THRESHOLD_AGE,
+    minAge: MIN_AGE,
+    maxAge: MAX_AGE,
+    minDiscount: MIN_DISCOUNT,
+    maxDiscount: MAX_DISCOUNT,
+  })
+})
+
+// Declared before '/:id' so 'preview' is not read as an id.
+quotesRouter.post('/preview', (request: Request, response: Response) => {
+  const result = validatePricingInput(request.body)
+  if (!result.valid) {
+    response.status(400).json({ errors: result.errors })
+    return
+  }
+
+  response.json({ breakdown: calculateQuote(result.value) })
 })
 
 quotesRouter.get('/:id', (request: Request, response: Response) => {

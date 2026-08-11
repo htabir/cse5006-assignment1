@@ -20,8 +20,8 @@ export const MAX_AGE = 100
 export const MIN_DISCOUNT = 0
 export const MAX_DISCOUNT = 10
 
-export type QuoteInput = {
-  customerName: string
+// Applicant 2 is null rather than optional: Single genuinely has no second applicant.
+export type PricingInput = {
   coverType: CoverType
   applicant1Age: number
   applicant1CoverHistory: CoverHistory
@@ -31,6 +31,11 @@ export type QuoteInput = {
   extrasCover: ExtrasCover
   paymentFrequency: PaymentFrequency
   annualDiscount: number
+}
+
+// A quote as the user supplies it.
+export type QuoteInput = PricingInput & {
+  customerName: string
   notes: string | null
 }
 

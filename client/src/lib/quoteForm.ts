@@ -23,6 +23,7 @@ export type QuoteFormValues = {
   notes: string
 }
 
+// Starts on the first real cover level, since neither cover is not a policy.
 export const EMPTY_QUOTE_FORM: QuoteFormValues = {
   customerName: '',
   coverType: '',
@@ -30,8 +31,8 @@ export const EMPTY_QUOTE_FORM: QuoteFormValues = {
   applicant1CoverHistory: '',
   applicant2Age: '',
   applicant2CoverHistory: '',
-  hospitalCover: '',
-  extrasCover: '',
+  hospitalCover: 'Basic',
+  extrasCover: 'Basic',
   paymentFrequency: 'Monthly',
   annualDiscount: '0',
   notes: '',

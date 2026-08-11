@@ -9,13 +9,14 @@ import {
   MIN_DISCOUNT,
   PAYMENT_FREQUENCIES,
   type CoverHistory,
+  type PricingInput,
   type QuoteInput,
 } from '../types.js'
 
 // Messages are worded for a person: the form shows these same strings.
 
-export type ValidationResult =
-  | { valid: true; value: QuoteInput }
+export type ValidationResult<Value> =
+  | { valid: true; value: Value }
   | { valid: false; errors: Record<string, string> }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -61,16 +62,12 @@ function readAge(
   return age
 }
 
-export function validateQuoteInput(body: unknown): ValidationResult {
+// The fields that decide the price, so a quote can be priced before it is named.
+export function validatePricingInput(body: unknown): ValidationResult<PricingInput> {
   const errors: Record<string, string> = {}
 
   if (!isRecord(body)) {
     return { valid: false, errors: { form: 'The request body must be a quote object.' } }
-  }
-
-  const customerName = typeof body['customerName'] === 'string' ? body['customerName'].trim() : ''
-  if (customerName === '') {
-    errors['customerName'] = 'Customer name is required.'
   }
 
   const coverType = isOneOf(body['coverType'], COVER_TYPES) ? body['coverType'] : null
@@ -135,8 +132,6 @@ export function validateQuoteInput(body: unknown): ValidationResult {
     errors['annualDiscount'] = `Annual discount must be between ${MIN_DISCOUNT}% and ${MAX_DISCOUNT}%.`
   }
 
-  const notes = typeof body['notes'] === 'string' && body['notes'].trim() !== '' ? body['notes'].trim() : null
-
   // Repeats the checks above so TypeScript can narrow each field.
   const hasErrors = Object.keys(errors).length > 0
   if (
@@ -155,7 +150,6 @@ export function validateQuoteInput(body: unknown): ValidationResult {
   return {
     valid: true,
     value: {
-      customerName,
       coverType,
       applicant1Age,
       applicant1CoverHistory,
@@ -165,7 +159,29 @@ export function validateQuoteInput(body: unknown): ValidationResult {
       extrasCover,
       paymentFrequency,
       annualDiscount,
-      notes,
     },
   }
+}
+
+// The pricing fields, plus who the quote is for.
+export function validateQuoteInput(body: unknown): ValidationResult<QuoteInput> {
+  const pricing = validatePricingInput(body)
+  const errors: Record<string, string> = pricing.valid ? {} : { ...pricing.errors }
+
+  const isBody = isRecord(body)
+  const customerName = isBody && typeof body['customerName'] === 'string' ? body['customerName'].trim() : ''
+  if (customerName === '') {
+    errors['customerName'] = 'Customer name is required.'
+  }
+
+  const notes =
+    isBody && typeof body['notes'] === 'string' && body['notes'].trim() !== ''
+      ? body['notes'].trim()
+      : null
+
+  if (!pricing.valid || Object.keys(errors).length > 0) {
+    return { valid: false, errors }
+  }
+
+  return { valid: true, value: { ...pricing.value, customerName, notes } }
 }

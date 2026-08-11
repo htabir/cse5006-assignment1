@@ -1,4 +1,4 @@
-import { useState, type FormEvent, type ReactNode } from 'react'
+import type { FormEvent, ReactNode, WheelEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { FieldInfo } from '@/components/FieldInfo'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -7,32 +7,33 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
-import {
-  EMPTY_QUOTE_FORM,
-  needsApplicant2,
-  type QuoteFormValues,
-} from '@/lib/quoteForm'
+import { needsApplicant2, type QuoteFormValues } from '@/lib/quoteForm'
+import { validateQuoteForm, type FieldErrors } from '@/lib/quoteValidation'
+import { describeFields } from '@/lib/fieldLabels'
+import { formatCurrency } from '@/lib/format'
 import {
   COVER_HISTORIES,
   COVER_TYPES,
   EXTRAS_COVERS,
-  FAMILY_UPGRADE_FEE,
   HOSPITAL_COVERS,
-  LHC_PERCENT_PER_YEAR,
-  LHC_THRESHOLD_AGE,
   MAX_AGE,
   MAX_DISCOUNT,
   MIN_AGE,
   MIN_DISCOUNT,
   PAYMENT_FREQUENCIES,
+  type Pricing,
 } from '@/lib/types'
 
 type QuoteFormProps = {
-  initialValues?: QuoteFormValues
+  values: QuoteFormValues
+  errors: FieldErrors
+  pricing: Pricing | null
   submitLabel: string
   isSubmitting: boolean
   formError: string | null
-  onSubmit: (values: QuoteFormValues) => void
+  onChange: (values: QuoteFormValues) => void
+  onBlurField: (field: string) => void
+  onSubmit: () => void
 }
 
 const selectClass =
@@ -40,81 +41,135 @@ const selectClass =
   'focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none ' +
   'disabled:cursor-not-allowed disabled:opacity-50'
 
+// Label, control, hint and error, laid out the same way for every field.
 function Field({
   id,
   label,
   hint,
   info,
+  error,
+  required = false,
   children,
 }: {
   id: string
   label: string
   hint?: string
   info?: ReactNode
+  error?: string | undefined
+  required?: boolean
   children: ReactNode
 }) {
   return (
-    <div className="space-y-2">
-      <div className="flex items-center gap-1.5">
-        <Label htmlFor={id}>{label}</Label>
+    <div className="flex flex-col">
+      {/* Fixed heights keep the inputs in both columns on the same line. */}
+      <div className="flex min-h-6 items-center gap-1.5">
+        <Label htmlFor={id}>
+          {label}
+          {required && (
+            <span className="text-destructive" aria-hidden="true">
+              *
+            </span>
+          )}
+        </Label>
         {info !== undefined && <FieldInfo label={label}>{info}</FieldInfo>}
       </div>
-      {children}
-      {hint !== undefined && <p className="text-muted-foreground text-xs">{hint}</p>}
+
+      <div className="mt-2">{children}</div>
+
+      <div className="mt-1.5 min-h-8">
+        {error !== undefined ? (
+          <p id={`${id}-error`} className="text-destructive text-xs">
+            {error}
+          </p>
+        ) : (
+          hint !== undefined && <p className="text-muted-foreground text-xs">{hint}</p>
+        )}
+      </div>
     </div>
   )
 }
 
+// Show the price beside the tier.
+function coverOptionLabel(option: string, price: number | undefined): string {
+  return price === undefined ? option : `${option} — ${formatCurrency(price)} per adult / month`
+}
+
+// Stop a scroll gesture from changing a focused number input.
+function blurOnWheel(event: WheelEvent<HTMLInputElement>): void {
+  event.currentTarget.blur()
+}
+
+function errorProps(id: string, error: string | undefined) {
+  return error === undefined
+    ? {}
+    : { 'aria-invalid': true, 'aria-describedby': `${id}-error` }
+}
+
 // What the chosen cover type means, in the user's terms.
-function coverTypeHint(coverType: QuoteFormValues['coverType']): string | undefined {
+function coverTypeHint(
+  coverType: QuoteFormValues['coverType'],
+  familyUpgradeFee: number | null,
+): string | undefined {
   switch (coverType) {
     case 'Single':
       return 'One adult.'
     case 'Couple':
       return "Two adults. Applicant 2's age and cover history are required."
-    case 'Family':
-      return `Two adults plus dependent children. Children are not listed individually and their ages are not collected — they are covered by a flat $${FAMILY_UPGRADE_FEE}/month fee added automatically.`
+    case 'Family': {
+      const fee = familyUpgradeFee === null ? '' : ` ${formatCurrency(familyUpgradeFee)}/month`
+      return `Two adults plus children. Children's ages are not collected — a flat${fee} covers them.`
+    }
     case '':
       return undefined
   }
 }
 
 export function QuoteForm({
-  initialValues,
+  values,
+  errors,
+  pricing,
   submitLabel,
   isSubmitting,
   formError,
+  onChange,
+  onBlurField,
   onSubmit,
 }: QuoteFormProps) {
-  const [values, setValues] = useState<QuoteFormValues>(initialValues ?? EMPTY_QUOTE_FORM)
-
   function update<Field extends keyof QuoteFormValues>(
     field: Field,
     value: QuoteFormValues[Field],
   ): void {
-    setValues((current) => ({ ...current, [field]: value }))
+    onChange({ ...values, [field]: value })
   }
 
   // Switching to Single clears Applicant 2, which has no meaning for one adult.
   function handleCoverTypeChange(coverType: QuoteFormValues['coverType']): void {
-    setValues((current) => ({
-      ...current,
+    onChange({
+      ...values,
       coverType,
-      applicant2Age: needsApplicant2(coverType) ? current.applicant2Age : '',
-      applicant2CoverHistory: needsApplicant2(coverType) ? current.applicant2CoverHistory : '',
-    }))
+      applicant2Age: needsApplicant2(coverType) ? values.applicant2Age : '',
+      applicant2CoverHistory: needsApplicant2(coverType) ? values.applicant2CoverHistory : '',
+    })
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault()
-    onSubmit(values)
+    onSubmit()
   }
 
   const showApplicant2 = needsApplicant2(values.coverType)
   const isPaidYearly = values.paymentFrequency === 'Yearly'
 
+  const outstanding = Object.keys(validateQuoteForm(values))
+  const hasErrors = outstanding.length > 0
+  const missingNames = describeFields(outstanding)
+
   return (
     <form onSubmit={handleSubmit} className="space-y-6" noValidate>
+      <p className="text-muted-foreground text-xs">
+        Fields marked <span className="text-destructive">*</span> are required.
+      </p>
+
       {formError !== null && (
         <Alert variant="destructive">
           <AlertDescription>{formError}</AlertDescription>
@@ -125,11 +180,15 @@ export function QuoteForm({
         <CardHeader>
           <CardTitle>Customer</CardTitle>
         </CardHeader>
-        <CardContent className="grid gap-4 sm:grid-cols-2">
-          <Field id="customerName" label="Customer name">
+        <CardContent className="grid items-start gap-x-6 gap-y-2 sm:grid-cols-2">
+          <Field required error={errors['customerName']} id="customerName" label="Customer name">
             <Input
               id="customerName"
               name="customerName"
+              onBlur={() => {
+                onBlurField('customerName')
+              }}
+              {...errorProps('customerName', errors['customerName'])}
               value={values.customerName}
               onChange={(event) => {
                 update('customerName', event.target.value)
@@ -138,20 +197,26 @@ export function QuoteForm({
           </Field>
 
           <Field
+            required
+            error={errors['coverType']}
             id="coverType"
             label="Cover type"
-            hint={coverTypeHint(values.coverType)}
+            hint={coverTypeHint(values.coverType, pricing?.familyUpgradeFee ?? null)}
             info={
               <>
                 Single covers one adult and Couple covers two. Family also covers two adults, plus
-                any number of dependent children — children are never listed individually, and a
-                flat ${FAMILY_UPGRADE_FEE} per month covers all of them.
+                any number of dependent children — children are never listed individually, and one
+                flat fee covers all of them.
               </>
             }
           >
             <select
               id="coverType"
               name="coverType"
+              onBlur={() => {
+                onBlurField('coverType')
+              }}
+              {...errorProps('coverType', errors['coverType'])}
               className={selectClass}
               value={values.coverType}
               onChange={(event) => {
@@ -173,13 +238,18 @@ export function QuoteForm({
         <CardHeader>
           <CardTitle>Applicants</CardTitle>
         </CardHeader>
-        <CardContent className="grid gap-4 sm:grid-cols-2">
-          <Field id="applicant1Age" label="Applicant 1 age">
+        <CardContent className="grid items-start gap-x-6 gap-y-2 sm:grid-cols-2">
+          <Field required error={errors['applicant1Age']} id="applicant1Age" label="Applicant 1 age">
             <Input
               id="applicant1Age"
               name="applicant1Age"
+              onBlur={() => {
+                onBlurField('applicant1Age')
+              }}
+              {...errorProps('applicant1Age', errors['applicant1Age'])}
               type="number"
               inputMode="numeric"
+              onWheel={blurOnWheel}
               min={MIN_AGE}
               max={MAX_AGE}
               value={values.applicant1Age}
@@ -190,13 +260,15 @@ export function QuoteForm({
           </Field>
 
           <Field
+            required
+            error={errors['applicant1CoverHistory']}
             id="applicant1CoverHistory"
-            label="Applicant 1 held hospital cover before"
+            label="Applicant 1 cover history"
             info={
               <>
-                Lifetime Health Cover loading adds {LHC_PERCENT_PER_YEAR}% to the hospital premium
-                for each year past age {LHC_THRESHOLD_AGE} that someone waited before first taking
-                hospital cover. Choose Not sure if the history is unknown — no loading is applied
+                Lifetime Health Cover loading adds {pricing?.lhcPercentPerYear ?? 2}% to the
+                hospital premium for each year past age {pricing?.lhcThresholdAge ?? 30} that
+                someone waited before first taking hospital cover. Choose Not sure if the history is unknown — no loading is applied
                 and the quote is marked as possibly inaccurate.
               </>
             }
@@ -204,6 +276,10 @@ export function QuoteForm({
             <select
               id="applicant1CoverHistory"
               name="applicant1CoverHistory"
+              onBlur={() => {
+                onBlurField('applicant1CoverHistory')
+              }}
+              {...errorProps('applicant1CoverHistory', errors['applicant1CoverHistory'])}
               className={selectClass}
               value={values.applicant1CoverHistory}
               onChange={(event) => {
@@ -225,12 +301,17 @@ export function QuoteForm({
           {/* Applicant 2 only exists for Couple and Family. */}
           {showApplicant2 && (
             <>
-              <Field id="applicant2Age" label="Applicant 2 age">
+              <Field required error={errors['applicant2Age']} id="applicant2Age" label="Applicant 2 age">
                 <Input
                   id="applicant2Age"
                   name="applicant2Age"
+                  onBlur={() => {
+                    onBlurField('applicant2Age')
+                  }}
+                  {...errorProps('applicant2Age', errors['applicant2Age'])}
                   type="number"
                   inputMode="numeric"
+                  onWheel={blurOnWheel}
                   min={MIN_AGE}
                   max={MAX_AGE}
                   value={values.applicant2Age}
@@ -241,13 +322,19 @@ export function QuoteForm({
               </Field>
 
               <Field
+                required
+                error={errors['applicant2CoverHistory']}
                 id="applicant2CoverHistory"
-                label="Applicant 2 held hospital cover before"
+                label="Applicant 2 cover history"
                 info="Each applicant's loading is worked out separately, so one can carry a loading while the other does not."
               >
                 <select
                   id="applicant2CoverHistory"
                   name="applicant2CoverHistory"
+                  onBlur={() => {
+                    onBlurField('applicant2CoverHistory')
+                  }}
+                  {...errorProps('applicant2CoverHistory', errors['applicant2CoverHistory'])}
                   className={selectClass}
                   value={values.applicant2CoverHistory}
                   onChange={(event) => {
@@ -274,8 +361,10 @@ export function QuoteForm({
         <CardHeader>
           <CardTitle>Cover</CardTitle>
         </CardHeader>
-        <CardContent className="grid gap-4 sm:grid-cols-2">
+        <CardContent className="grid items-start gap-x-6 gap-y-2 sm:grid-cols-2">
           <Field
+            required
+            error={errors['hospitalCover']}
             id="hospitalCover"
             label="Hospital cover"
             info="Pays toward treatment as an admitted hospital patient, such as surgery. Higher tiers cover more procedures and cost more. Choose None for extras-only cover."
@@ -283,6 +372,10 @@ export function QuoteForm({
             <select
               id="hospitalCover"
               name="hospitalCover"
+              onBlur={() => {
+                onBlurField('hospitalCover')
+              }}
+              {...errorProps('hospitalCover', errors['hospitalCover'])}
               className={selectClass}
               value={values.hospitalCover}
               onChange={(event) => {
@@ -292,13 +385,15 @@ export function QuoteForm({
               <option value="">Select a hospital cover level</option>
               {HOSPITAL_COVERS.map((option) => (
                 <option key={option} value={option}>
-                  {option}
+                  {coverOptionLabel(option, pricing?.hospitalPrices[option])}
                 </option>
               ))}
             </select>
           </Field>
 
           <Field
+            required
+            error={errors['extrasCover']}
             id="extrasCover"
             label="Extras cover"
             info="Pays toward everyday services such as dental, optical and physio. Priced separately from hospital cover and never affected by the Lifetime Health Cover loading."
@@ -306,6 +401,10 @@ export function QuoteForm({
             <select
               id="extrasCover"
               name="extrasCover"
+              onBlur={() => {
+                onBlurField('extrasCover')
+              }}
+              {...errorProps('extrasCover', errors['extrasCover'])}
               className={selectClass}
               value={values.extrasCover}
               onChange={(event) => {
@@ -315,7 +414,7 @@ export function QuoteForm({
               <option value="">Select an extras cover level</option>
               {EXTRAS_COVERS.map((option) => (
                 <option key={option} value={option}>
-                  {option}
+                  {coverOptionLabel(option, pricing?.extrasPrices[option])}
                 </option>
               ))}
             </select>
@@ -327,8 +426,10 @@ export function QuoteForm({
         <CardHeader>
           <CardTitle>Payment</CardTitle>
         </CardHeader>
-        <CardContent className="grid gap-4 sm:grid-cols-2">
+        <CardContent className="grid items-start gap-x-6 gap-y-2 sm:grid-cols-2">
           <Field
+            required
+            error={errors['paymentFrequency']}
             id="paymentFrequency"
             label="Payment frequency"
             info="Paying a year up front saves the insurer admin, so yearly payers receive the annual discount. Monthly payers pay the full premium."
@@ -336,6 +437,10 @@ export function QuoteForm({
             <select
               id="paymentFrequency"
               name="paymentFrequency"
+              onBlur={() => {
+                onBlurField('paymentFrequency')
+              }}
+              {...errorProps('paymentFrequency', errors['paymentFrequency'])}
               className={selectClass}
               value={values.paymentFrequency}
               onChange={(event) => {
@@ -351,8 +456,9 @@ export function QuoteForm({
           </Field>
 
           <Field
+            error={errors['annualDiscount']}
             id="annualDiscount"
-            label="Annual-payment discount %"
+            label="Annual discount %"
             info={`Taken off the yearly total, not the monthly premium. Allowed range is ${MIN_DISCOUNT}% to ${MAX_DISCOUNT}%.`}
             hint={
               isPaidYearly
@@ -363,8 +469,13 @@ export function QuoteForm({
             <Input
               id="annualDiscount"
               name="annualDiscount"
+              onBlur={() => {
+                onBlurField('annualDiscount')
+              }}
+              {...errorProps('annualDiscount', errors['annualDiscount'])}
               type="number"
               inputMode="decimal"
+              onWheel={blurOnWheel}
               min={MIN_DISCOUNT}
               max={MAX_DISCOUNT}
               disabled={!isPaidYearly}
@@ -382,7 +493,7 @@ export function QuoteForm({
           <CardTitle>Notes</CardTitle>
         </CardHeader>
         <CardContent>
-          <Field id="notes" label="Notes (optional)">
+          <Field id="notes" label="Notes">
             <Textarea
               id="notes"
               name="notes"
@@ -396,13 +507,24 @@ export function QuoteForm({
         </CardContent>
       </Card>
 
-      <div className="flex gap-3">
-        <Button type="submit" disabled={isSubmitting}>
-          {isSubmitting ? 'Saving…' : submitLabel}
-        </Button>
-        <Button asChild type="button" variant="outline">
-          <Link to="/">Cancel</Link>
-        </Button>
+      <div className="space-y-2">
+        <div className="flex gap-3">
+          <Button type="submit" disabled={isSubmitting || hasErrors}>
+            {isSubmitting ? 'Saving…' : submitLabel}
+          </Button>
+          <Button asChild type="button" variant="outline">
+            <Link to="/">Cancel</Link>
+          </Button>
+        </div>
+
+        {/* Saving is blocked until the form is valid, so it has to say what is missing. */}
+        {hasErrors && (
+          <p className="text-muted-foreground text-xs">
+            {missingNames.length === 0
+              ? 'Complete the required fields to save.'
+              : `Still needed: ${missingNames.join(', ')}.`}
+          </p>
+        )}
       </div>
     </form>
   )

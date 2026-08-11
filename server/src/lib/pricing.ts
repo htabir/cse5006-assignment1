@@ -3,7 +3,7 @@ import type {
   CoverType,
   ExtrasCover,
   HospitalCover,
-  QuoteInput,
+  PricingInput,
 } from '../types.js'
 
 // Hospital and extras are priced separately so an LHC loading can never reach extras.
@@ -127,7 +127,7 @@ function priceApplicant(
   }
 }
 
-export function calculateQuote(input: QuoteInput): QuoteBreakdown {
+export function calculateQuote(input: PricingInput): QuoteBreakdown {
   const applicants: ApplicantBreakdown[] = [
     priceApplicant(1, input.applicant1Age, input.applicant1CoverHistory, input.hospitalCover),
   ]
