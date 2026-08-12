@@ -5,7 +5,9 @@ import Database from 'better-sqlite3'
 
 const serverRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
-const DATABASE_FILE = path.join(serverRoot, 'healthcover.db')
+// Set in the container so the database lives on a mounted volume and survives
+// the image being rebuilt.
+const DATABASE_FILE = process.env['DATABASE_PATH'] ?? path.join(serverRoot, 'healthcover.db')
 const SCHEMA_FILE = path.join(serverRoot, 'init.sql')
 
 // One shared connection is enough.
