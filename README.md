@@ -1,6 +1,9 @@
 # HealthCoverSim
 
 **Live demo:** <https://assignment1.cse5006.htabir.me>
+**Repository:** <https://github.com/htabir/cse5006-assignment1>
+
+Abir Hasan — student 22908622.
 
 A private health insurance quote simulator, built for Assignment 1 of CSE3CWA / CSE5006.
 
@@ -193,8 +196,8 @@ the API — one container, one port, and no CORS to configure because everything
 On a server with Docker installed:
 
 ```bash
-git clone https://github.com/<your-username>/HealthCoverSim.git
-cd HealthCoverSim
+git clone https://github.com/htabir/cse5006-assignment1.git
+cd cse5006-assignment1
 docker compose up -d --build
 ```
 
