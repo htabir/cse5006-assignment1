@@ -1,0 +1,12 @@
+services:
+  healthcoversim:
+    build: .
+    restart: unless-stopped
+    # Bound to localhost: the host's reverse proxy reaches it, the internet does not.
+    ports:
+      - '127.0.0.1:3001:3001'
+    volumes:
+      - quotes:/data
+
+volumes:
+  quotes:

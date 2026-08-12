@@ -183,6 +183,48 @@ Invalid input comes back as `400` with a message for each bad field, never a cra
 endpoint is what powers the live estimate on the form — it exists so the estimate and the saved
 quote are produced by the same code and can't disagree.
 
+## Deploying it
+
+There's a Dockerfile that builds the React app and then serves it from the same Express process as
+the API — one container, one port, and no CORS to configure because everything is on one origin.
+
+On a server with Docker installed:
+
+```bash
+git clone https://github.com/<your-username>/HealthCoverSim.git
+cd HealthCoverSim
+docker compose up -d --build
+```
+
+It listens on `127.0.0.1:3001`, so it isn't reachable from outside until you put a proxy in front of
+it. The database lives on a Docker volume rather than inside the image, so rebuilding doesn't wipe
+the saved quotes.
+
+An nginx server block for it:
+
+```nginx
+server {
+    server_name your-domain.com;
+
+    location / {
+        proxy_pass http://127.0.0.1:3001;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}
+```
+
+Then `sudo certbot --nginx -d your-domain.com` to add the certificate.
+
+Useful afterwards:
+
+```bash
+docker compose logs -f          # follow the logs
+docker compose up -d --build    # redeploy after a git pull
+docker compose down             # stop it (the volume, and your data, stays)
+```
+
 ## AI use
 
 I used Claude Code (Anthropic) while building this. It helped with scaffolding the two projects,

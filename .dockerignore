@@ -1,0 +1,11 @@
+node_modules
+**/node_modules
+client/dist
+**/*.db
+**/*.db-journal
+.git
+.gitignore
+README.md
+COMMIT_PLAN.md
+CLAUDE.md
+Assignment_1_HealthCoverSim.pdf
