@@ -1,5 +1,7 @@
 # HealthCoverSim
 
+**Live demo:** <https://assignment1.cse5006.htabir.me>
+
 A private health insurance quote simulator, built for Assignment 1 of CSE3CWA / CSE5006.
 
 You enter a few details about a customer — cover type, applicant ages, whether they've held hospital
